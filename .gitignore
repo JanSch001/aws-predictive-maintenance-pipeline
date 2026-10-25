@@ -49,3 +49,4 @@ data/raw/
 __pycache__/
 
 infra/backend.hcl
+data/daily/
