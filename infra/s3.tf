@@ -30,3 +30,28 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "source" {
     }
   }
 }
+# Bucket für den Data Lake; force_destroy erlaubt später ein sauberes terraform destroy, auch wenn Daten drin liegen.
+resource "aws_s3_bucket" "lake" {
+  bucket        = "pdm-lake-${local.account_id}"
+  force_destroy = true
+}
+
+# Sperrt öffentlichen Zugriff, damit der Lake auch bei einer Fehlkonfiguration privat bleibt.
+resource "aws_s3_bucket_public_access_block" "lake" {
+  bucket                  = aws_s3_bucket.lake.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+# Verschlüsselt alle Dateien im Lake, damit die Daten gespeichert nicht lesbar sind.
+resource "aws_s3_bucket_server_side_encryption_configuration" "lake" {
+  bucket = aws_s3_bucket.lake.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
