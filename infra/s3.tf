@@ -8,7 +8,8 @@ locals {
 
 # Bucket für die Rohdaten, mit Konto-ID im Namen, weil S3-Namen weltweit eindeutig sein müssen.
 resource "aws_s3_bucket" "source" {
-  bucket = "pdm-source-${local.account_id}"
+  bucket        = "pdm-source-${local.account_id}"
+  force_destroy = true
 }
 
 # Sperrt öffentlichen Zugriff, damit der Bucket auch bei einer Fehlkonfiguration privat bleibt.
