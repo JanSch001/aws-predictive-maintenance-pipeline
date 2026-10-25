@@ -1,0 +1,2 @@
+# Python-Pakete für das Projekt; feste Version, damit beide Rechner gleich arbeiten.
+pandas==3.1.0
