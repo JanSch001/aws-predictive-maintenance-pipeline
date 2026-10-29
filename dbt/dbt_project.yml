@@ -1,0 +1,19 @@
+# dbt project for the predictive maintenance pipeline
+name: pdm
+version: "1.0.0"
+profile: pdm
+
+model-paths: ["models"]
+
+models:
+  pdm:
+    staging:
+      # Cleaned raw tables, stored as Parquet in S3
+      +materialized: table
+      +format: parquet
+      +schema: staging
+    marts:
+      # Analytics tables for the dashboard
+      +materialized: table
+      +format: parquet
+      +schema: marts
