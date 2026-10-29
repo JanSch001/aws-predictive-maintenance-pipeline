@@ -81,3 +81,44 @@ resource "aws_glue_catalog_table" "raw" {
     }
   }
 }
+
+# Machine master data: CSV with quoted values, no partitions
+resource "aws_glue_catalog_table" "machines" {
+  name          = "machines"
+  database_name = aws_glue_catalog_database.raw.name
+  table_type    = "EXTERNAL_TABLE"
+
+  parameters = {
+    "classification"         = "csv"
+    "skip.header.line.count" = "1"
+  }
+
+  storage_descriptor {
+    location      = "s3://${aws_s3_bucket.lake.bucket}/raw/machines/"
+    input_format  = "org.apache.hadoop.mapred.TextInputFormat"
+    output_format = "org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat"
+
+    # OpenCSVSerde strips the quotes; all columns are read as text
+    ser_de_info {
+      serialization_library = "org.apache.hadoop.hive.serde2.OpenCSVSerde"
+      parameters = {
+        "separatorChar" = ","
+        "quoteChar"     = "\""
+        "escapeChar"    = "\\"
+      }
+    }
+
+    columns {
+      name = "machineid"
+      type = "string"
+    }
+    columns {
+      name = "model"
+      type = "string"
+    }
+    columns {
+      name = "age"
+      type = "string"
+    }
+  }
+}
