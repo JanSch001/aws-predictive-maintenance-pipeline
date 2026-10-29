@@ -52,3 +52,6 @@ infra/backend.hcl
 data/daily/
 
 infra/*.zip
+dbt/profiles.yml
+dbt/target/
+dbt/logs/
