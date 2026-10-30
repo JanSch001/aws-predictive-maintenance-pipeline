@@ -10,8 +10,8 @@ resource "aws_athena_workgroup" "pdm" {
   force_destroy = true
 
   configuration {
-    # Workgroup settings override client settings
-    enforce_workgroup_configuration = true
+    # Clients such as dbt may set their own output location for table data
+    enforce_workgroup_configuration = false
 
     # Cancel queries that scan more than 1 GB
     bytes_scanned_cutoff_per_query = 1073741824
