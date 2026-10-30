@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw CSV tables in the data lake (Glue database pdm_raw)
+    database: awsdatacatalog
+    schema: pdm_raw
+    tables:
+      - name: telemetry
+        description: Hourly sensor readings per machine
+      - name: errors
+        description: Error events per machine
+      - name: maint
+        description: Maintenance events per machine and component
+      - name: failures
+        description: Component failures per machine
+      - name: machines
+        description: Machine master data (model and age)
