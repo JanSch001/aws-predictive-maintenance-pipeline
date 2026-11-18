@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: stg_machines
+    description: Machine master data, one row per machine
+    columns:
+      - name: machine_id
+        description: Unique machine identifier
+        data_tests:
+          - not_null
+          - unique
