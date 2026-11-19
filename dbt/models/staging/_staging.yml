@@ -1,6 +1,22 @@
 version: 2
 
 models:
+  - name: stg_telemetry
+    description: Hourly sensor readings per machine
+    columns:
+      - name: machine_id
+        description: Machine the reading belongs to
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_machines')
+                field: machine_id
+      - name: measured_at
+        description: Time of the reading
+        data_tests:
+          - not_null
+
   - name: stg_machines
     description: Machine master data, one row per machine
     columns:
@@ -9,3 +25,77 @@ models:
         data_tests:
           - not_null
           - unique
+
+  - name: stg_errors
+    description: errors readings per machine
+    columns:
+      - name: machine_id
+        description: Machine the errors belongs to
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_machines')
+                field: machine_id
+      - name: occurred_at
+        description: Time of the error
+        data_tests:
+          - not_null
+
+      - name: error_id
+        description: error
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['error1', 'error2','error3', 'error4', 'error5' ]
+
+  - name: stg_maint
+    description: maintenance per machine
+    columns:
+      - name: machine_id
+        description: Machine the maintenance belongs to
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_machines')
+                field: machine_id
+      - name: maintained_at
+        data_tests:
+          - not_null
+
+      - name: component
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['comp1', 'comp2','comp3', 'comp4']
+
+  - name: stg_failures
+    description: failures per machine
+    columns:
+      - name: machine_id
+        description: failures of one machine
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_machines')
+                field: machine_id
+      - name: failed_at
+        data_tests:
+          - not_null
+
+      - name: component
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['comp1', 'comp2','comp3', 'comp4']
+
+
+
+
+
+
