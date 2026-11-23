@@ -12,3 +12,38 @@ models:
       - name: measured_day
         data_tests:
           - not_null
+
+  - name: mart_machine_day
+    columns:
+      - name: machine_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_machines')
+                field: machine_id
+      - name: measured_day
+        data_tests:
+          - not_null
+      - name: model
+        data_tests:
+          - not_null
+      - name: error_count
+        data_tests:
+          - not_null
+      - name: maint_count
+        data_tests:
+          - not_null
+      - name: failure_count
+        data_tests:
+          - not_null
+      
+      - name: has_failure
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+
+  
