@@ -45,5 +45,31 @@ models:
               arguments:
                 values: [0, 1]
                 quote: false
+  - name: mart_machine_day_metrics
+    description: Machine-day metrics with rolling averages, baseline deviations and early-warning signals
+    columns:
+      - name: machine_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_machines')
+                field: machine_id
+      - name: measured_day
+        data_tests:
+          - not_null
+      - name: errors_prev_2d
+        data_tests:
+          - not_null
+      - name: errors_7d
+        data_tests:
+          - not_null
+      - name: failure_within_2d
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
 
   
