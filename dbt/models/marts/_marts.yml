@@ -72,4 +72,21 @@ models:
                 values: [0, 1]
                 quote: false
 
+  - name: mart_machine_scorecard
+    description: One row per machine with the latest sensor state, baseline deviations and failure history
+    columns:
+      - name: machine_id
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_machines')
+                field: machine_id
+      - name: model
+        data_tests:
+          - not_null
+      - name: as_of_day
+        data_tests:
+          - not_null
   
