@@ -56,3 +56,4 @@ dbt/profiles.yml
 dbt/target/
 dbt/logs/
 dbt/.user.yml
+dashboard/*.pbix
