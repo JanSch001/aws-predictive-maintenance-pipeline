@@ -89,4 +89,29 @@ models:
       - name: as_of_day
         data_tests:
           - not_null
+  - name: mart_zscore_signal
+    columns:
+      - name: machine_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_machines')
+                field: machine_id
+      - name: failure_within_2d
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: max_abs_z_30d
+        data_tests:
+          - not_null
+      - name: z_bucket
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['0-1', '1-2', '2-3', '3+']
   
