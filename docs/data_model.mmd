@@ -1,0 +1,74 @@
+erDiagram
+    direction LR
+    stg_machines ||--o{ mart_telemetry_daily : "machine_id"
+    stg_machines ||--o{ mart_machine_day : "machine_id"
+    stg_machines ||--o{ mart_machine_day_metrics : "machine_id"
+    stg_machines ||--|| mart_machine_scorecard : "machine_id"
+    stg_machines ||--o{ mart_zscore_signal : "machine_id"
+    mart_telemetry_daily ||--|| mart_machine_day : "machine_id + measured_day"
+    mart_machine_day ||--|| mart_machine_day_metrics : "machine_id + measured_day"
+    mart_machine_day_metrics ||--o| mart_zscore_signal : "machine_id + measured_day"
+    mart_machine_day_metrics ||--o| mart_machine_scorecard : "latest day per machine"
+
+    stg_machines {
+        int machine_id PK
+        string model
+        int age
+    }
+    mart_telemetry_daily {
+        int machine_id PK
+        date measured_day PK
+        double volt_avg
+        double volt_max
+        double rotate_avg
+        double rotate_max
+        double pressure_avg
+        double pressure_max
+        double vibration_avg
+        double vibration_max
+    }
+    mart_machine_day {
+        int machine_id PK
+        date measured_day PK
+        string model
+        int age
+        int error_count
+        int maint_count
+        int failure_count
+        int has_failure
+        double sensor_columns "all 8 columns from mart_telemetry_daily"
+    }
+    mart_machine_day_metrics {
+        int machine_id PK
+        date measured_day PK
+        double volt_avg_7d
+        double rotate_avg_7d
+        double pressure_avg_7d
+        double vibration_avg_7d
+        double volt_z_30d
+        double rotate_z_30d
+        double pressure_z_30d
+        double vibration_z_30d
+        int errors_prev_2d
+        int errors_7d
+        int days_since_maint
+        int failure_within_2d
+    }
+    mart_zscore_signal {
+        int machine_id PK
+        date measured_day PK
+        int failure_within_2d
+        double max_abs_z_30d
+        string z_bucket
+    }
+    mart_machine_scorecard {
+        int machine_id PK
+        string model
+        int age
+        date as_of_day
+        double max_abs_z
+        int errors_7d
+        int days_since_maint
+        int failures_total
+        date last_failure_day
+    }

@@ -52,6 +52,20 @@ The pipeline has three layers:
 
 ![dbt lineage graph](docs/images/dbt_lineage.png)
 
+The diagram below shows the tables and how they connect. All marts are linked to `stg_machines` by `machine_id`. The daily tables share the key `machine_id` + `measured_day`.
+
+![Data model](docs/images/data_model.png)
+
+- `mart_telemetry_daily` – daily sensor averages and maxima per machine
+- `mart_machine_day` – adds model, age, error, maintenance and failure counts
+- `mart_machine_day_metrics` – adds 7-day averages, 30-day z-scores and the target `failure_within_2d`
+- `mart_zscore_signal` – largest z-score per day, bucketed for the early-warning analysis
+- `mart_machine_scorecard` – latest status per machine for the dashboard
+
+The editable source is in [`docs/data_model.mmd`](docs/data_model.mmd).
+
+
+
 ### Data quality
 
 dbt tests run on every model. They check that keys and timestamps are not empty, that every machine exists in the machine list, and that error and component codes only contain expected values.
