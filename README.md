@@ -56,6 +56,71 @@ The pipeline has three layers:
 
 dbt tests run on every model. They check that keys and timestamps are not empty, that every machine exists in the machine list, and that error and component codes only contain expected values.
 
+
+## Dashboard
+
+The dashboard is built in Power BI Desktop and reads the dbt marts from Athena (import mode). It has three pages.
+
+**1. Overview** – fleet size, total failures, mean time between failures (MTBF), failures per week and per machine model, and the top machines by failures. Filters for period and machine model.
+
+![Overview page](docs/images/dashboard_overview.png)
+
+**2. Machine scorecard** – one row per machine with age, failures, recent errors, days since maintenance and an anomaly score. The score is the largest deviation of any sensor from the machine's own 30-day average, in standard deviations (orange = 2 or more, red = 3 or more).
+
+![Machine scorecard](docs/images/dashboard_scorecard.png)
+
+**3. Early warning** – tests whether error messages or sensor drift come before a failure.
+
+![Early warning page](docs/images/dashboard_early_warning.png)
+
+## Early-warning results
+
+The question: can we see a failure coming 1–2 days ahead?
+
+| Signal | Failure within 2 days |
+|---|---|
+| No error messages in the last 2 days | 4.1 % |
+| 1 error message | 3.3 % |
+| 2 error messages | 1.9 % |
+| Sensor deviation (z-score) below 1 | 0.0 % |
+| z-score 1–2 | 0.4 % |
+| z-score 2–3 | 5.2 % |
+| **z-score 3 or more** | **24.6 %** |
+
+- **Error messages alone do not predict failures.** The failure rate does not rise after errors.
+- **Sensor deviation does.** Days with a z-score of 3 or more are about 6 times as likely to be followed by a failure as an average day (about 4 %).
+- Of 614 failures in the period with a full 30-day baseline, **532 (87 %)** had such an alert in the 2 days before.
+- A check showed that the effect is not caused by days right after an earlier failure.
+
+**Limits**
+- This is a simple threshold on the same data, not a trained model. There is no train/test split.
+- The dataset is public and most likely synthetic. Real machines may behave differently.
+- The alert is noisy: about 2,079 alerts (about 7 per day for 100 machines), and at least three out of four are false alarms.
+
+The signal is built in dbt (`mart_zscore_signal`) and covered by data tests.
+
+## Business case
+
+The numbers below are an **illustration with assumed costs**. Only the alert and failure counts come from the data. The cost values are made up and should be replaced with real figures.
+
+Facts from the data (305 days, 100 machines): 532 failures had an alert before them, and there were 2,079 alerts in total.
+
+| Assumption | Cautious | Base | Optimistic |
+|---|---|---|---|
+| Cost of an unplanned failure | CHF 3,000 | CHF 5,000 | CHF 8,000 |
+| Cost of a planned repair | CHF 1,000 | CHF 1,000 | CHF 1,000 |
+| Cost of one inspection per alert | CHF 300 | CHF 200 | CHF 150 |
+| Share of alerted failures that can be prevented | 25 % | 50 % | 70 % |
+| **Net result** | **−CHF 358,000** | **+CHF 648,000** | **+CHF 2,295,000** |
+
+- In the base case, savings are about 2.6 times the cost of the inspections.
+- The break-even point is a prevention share of about 20 %. Below that, the alerts cost more than they save.
+- In the cautious case the many false alarms make the alert not worth it. A higher threshold would reduce them. This is a topic for the anomaly-detection step.
+
+
+
+
+
 ## Tech stack
 
 - **AWS:** S3, Lambda, SSM Parameter Store, IAM Identity Center, Glue Data Catalog, Athena
@@ -112,6 +177,6 @@ Requirements: an AWS account with SSO access, Terraform, Python 3.
 | dbt staging models | done |
 | dbt tests | done |
 | dbt marts | done |
-| Dashboard | planned |
+| Dashboard | done |
 | Scheduled daily run and alerts | planned |
 | Anomaly detection | planned |
