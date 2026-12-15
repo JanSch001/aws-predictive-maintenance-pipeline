@@ -1,8 +1,6 @@
-# aws-predictive-maintenance-pipeline
-
 # Predictive Maintenance Pipeline on AWS
 
-A batch data pipeline on AWS. It loads daily machine data into a data lake, models it with dbt on Athena, and checks data quality with automated tests. A dashboard and anomaly detection are planned.
+A batch data pipeline on AWS. It loads daily machine data into a data lake, models it with dbt on Athena and checks data quality with automated tests. A three-page Power BI dashboard shows the results. Automation and anomaly detection are planned.
 
 This is a portfolio project. The goal is to show a complete data engineering workflow: ingestion, storage, transformation, testing and (later) automation.
 
@@ -36,7 +34,7 @@ The project uses a public predictive maintenance dataset (not stored in this rep
 
 ## Daily load
 
-The pipeline simulates a daily feed. A parameter in SSM Parameter Store holds the last loaded day. Each run of the Lambda function loads the next day from the source bucket into `raw/` and moves the parameter forward. Data up to 2015-11-30 was loaded as a backfill, and the Lambda continues from 2015-12-01.
+The pipeline simulates a daily feed. A parameter in SSM Parameter Store holds the last loaded day. Each run of the Lambda function loads the next day from the source bucket into `raw/` and moves the parameter forward. Data up to 2015-11-30 was loaded as a backfill and the Lambda continues from 2015-12-01.
 
 The load is idempotent: running the same day twice does not create duplicates. See `docs/design_decisions.md` for details and known limits.
 
@@ -48,7 +46,7 @@ The pipeline has three layers:
 - **Staging:** one model per source table, with clean column names and data types
 - **Marts:** tables for analysis and the dashboard
 
-`mart_machine_day` has one row per machine and day. It combines daily sensor aggregates (average and maximum), machine data (model, age), and daily counts of errors, maintenance events and failures.
+`mart_machine_day` has one row per machine and day. It combines daily sensor aggregates (average and maximum), machine data (model, age) and daily counts of errors, maintenance events and failures.
 
 ![dbt lineage graph](docs/images/dbt_lineage.png)
 
@@ -68,14 +66,14 @@ The editable source is in [`docs/data_model.mmd`](docs/data_model.mmd).
 
 ### Data quality
 
-dbt tests run on every model. They check that keys and timestamps are not empty, that every machine exists in the machine list, and that error and component codes only contain expected values.
+dbt tests run on every model. They check that keys and timestamps are not empty, that every machine exists in the machine list and that error and component codes only contain expected values.
 
 
 ## Dashboard
 
 The dashboard is built in Power BI Desktop and reads the dbt marts from Athena (import mode). It has three pages.
 
-**1. Overview** – fleet size, total failures, mean time between failures (MTBF), failures per week and per machine model, and the top machines by failures. Filters for period and machine model.
+**1. Overview** – fleet size, total failures, mean time between failures (MTBF), failures per week and per machine model and the top machines by failures. Filters for period and machine model.
 
 ![Overview page](docs/images/dashboard_overview.png)
 
@@ -109,7 +107,7 @@ The question: can we see a failure coming 1–2 days ahead?
 **Limits**
 - This is a simple threshold on the same data, not a trained model. There is no train/test split.
 - The dataset is public and most likely synthetic. Real machines may behave differently.
-- The alert is noisy: about 2,079 alerts (about 7 per day for 100 machines), and at least three out of four are false alarms.
+- The alert is noisy: about 2,079 alerts (about 7 per day for 100 machines) and at least three out of four are false alarms.
 
 The signal is built in dbt (`mart_zscore_signal`) and covered by data tests.
 
@@ -117,7 +115,7 @@ The signal is built in dbt (`mart_zscore_signal`) and covered by data tests.
 
 The numbers below are an **illustration with assumed costs**. Only the alert and failure counts come from the data. The cost values are made up and should be replaced with real figures.
 
-Facts from the data (305 days, 100 machines): 532 failures had an alert before them, and there were 2,079 alerts in total.
+Facts from the data (305 days, 100 machines): 532 failures had an alert before them and there were 2,079 alerts in total.
 
 | Assumption | Cautious | Base | Optimistic |
 |---|---|---|---|
