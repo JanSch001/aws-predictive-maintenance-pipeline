@@ -17,7 +17,7 @@ Glue Data Catalog (pdm_raw)  -->  Athena (workgroup "pdm")
         |
 dbt:  staging (pdm_staging)  -->  marts (pdm_marts)
         |                          Parquet files in S3 curated/
-Dashboard (planned)
+Dashboard
 ```
 
 ## Data
